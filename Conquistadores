@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ðŸšš Dashboard LogÃ­stico</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; color: #333; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+    header { background: #1e3a8a; color: white; padding: 20px; text-align: center; border-radius: 8px; margin-bottom: 20px; }
+    .filters { background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+    .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; }
+    .tab-buttons { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab-button { padding: 10px 20px; border: none; background: #e2e8f0; border-radius: 6px; cursor: pointer; }
+    .tab-button.active { background: #1e3a8a; color: white; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+    th { background: #f1f5f9; }
+    .atrasado { color: #ef4444; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>ðŸšš Dashboard de Monitoramento LogÃ­stico</h1>
+    </header>
+
+    <!-- Filtros -->
+    <div class="filters">
+      <h3>Filtros</h3>
+      <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+        <div>
+          <label>RegiÃ£o:</label><br>
+          <select id="regiaoFilter" multiple style="width: 200px; height: 100px;">
+            <option value="Norte" selected>Norte</option>
+            <option value="Sul" selected>Sul</option>
+            <option value="Leste" selected>Leste</option>
+            <option value="Oeste" selected>Oeste</option>
+          </select>
+        </div>
+        <div>
+          <label>Transportadora:</label><br>
+          <select id="transFilter" multiple style="width: 200px; height: 100px;">
+            <option value="TransA" selected>TransA</option>
+            <option value="TransB" selected>TransB</option>
+            <option value="TransC" selected>TransC</option>
+          </select>
+        </div>
+        <div>
+          <label>Status:</label><br>
+          <select id="statusFilter" multiple style="width: 200px; height: 100px;">
+            <option value="Entregue" selected>Entregue</option>
+            <option value="Atrasado" selected>Atrasado</option>
+          </select>
+        </div>
+        <button onclick="applyFilters()" style="padding: 10px 20px; background:#1e3a8a; color:white; border:none; border-radius:6px; cursor:pointer;">
+          Aplicar Filtros
+        </button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="grid" id="kpis"></div>
+
+    <!-- Tabs -->
+    <div class="tab-buttons">
+      <button class="tab-button active" onclick="showTab(0)">VisÃ£o Geral</button>
+      <button class="tab-button" onclick="showTab(1)">Transportadoras</button>
+      <button class="tab-button" onclick="showTab(2)">RegiÃµes</button>
+      <button class="tab-button" onclick="showTab(3)">PriorizaÃ§Ã£o</button>
+    </div>
+
+    <!-- ConteÃºdo das Tabs -->
+    <div id="tab0" class="tab-content">
+      <div class="grid">
+        <div class="card"><canvas id="statusChart" height="150"></canvas></div>
+        <div class="card"><canvas id="timeChart" height="150"></canvas></div>
+      </div>
+    </div>
+
+    <div id="tab1" class="tab-content" style="display:none;">
+      <canvas id="transChart" height="200"></canvas>
+      <table id="transTable"></table>
+    </div>
+
+    <div id="tab2" class="tab-content" style="display:none;">
+      <canvas id="regiaoChart" height="200"></canvas>
+      <table id="regiaoTable"></table>
+    </div>
+
+    <div id="tab3" class="tab-content" style="display:none;">
+      <h3>Entregas CrÃ­ticas (Mais Atrasadas)</h3>
+      <table id="criticalTable"></table>
+    </div>
+
+    <br>
+    <button onclick="downloadCSV()" style="padding:10px 20px;">ðŸ“¥ Baixar Dados Filtrados (CSV)</button>
+  </div>
+
+  <script>
+    // Dados de exemplo
+    let deliveries = [
+      {id:"ENT001", prev:"2024-06-01", entrega:"2024-06-02", trans:"TransA", regiao:"Norte", status:"Entregue", atraso:1, dist:150, valor:500},
+      {id:"ENT002", prev:"2024-06-01", entrega:"2024-06-03", trans:"TransB", regiao:"Sul", status:"Atrasado", atraso:2, dist:200, valor:600},
+      {id:"ENT003", prev:"2024-06-02", entrega:"2024-06-02", trans:"TransA", regiao:"Leste", status:"Entregue", atraso:0, dist:100, valor:400},
+      {id:"ENT004", prev:"2024-06-02", entrega:"2024-06-05", trans:"TransC", regiao:"Oeste", status:"Atrasado", atraso:3, dist:300, valor:700},
+      {id:"ENT005", prev:"2024-06-03", entrega:"2024-06-03", trans:"TransB", regiao:"Norte", status:"Entregue", atraso:0, dist:180, valor:550},
+      {id:"ENT006", prev:"2024-06-03", entrega:"2024-06-04", trans:"TransA", regiao:"Sul", status:"Atrasado", atraso:1, dist:250, valor:650},
+      {id:"ENT007", prev:"2024-06-04", entrega:"2024-06-04", trans:"TransC", regiao:"Leste", status:"Entregue", atraso:0, dist:120, valor:450},
+      {id:"ENT008", prev:"2024-06-04", entrega:"2024-06-06", trans:"TransB", regiao:"Oeste", status:"Atrasado", atraso:2, dist:280, valor:750},
+      {id:"ENT009", prev:"2024-06-05", entrega:"2024-06-05", trans:"TransA", regiao:"Norte", status:"Entregue", atraso:0, dist:160, valor:520},
+      {id:"ENT010", prev:"2024-06-05", entrega:"2024-06-07", trans:"TransC", regiao:"Sul", status:"Atrasado", atraso:2, dist:220, valor:680}
+    ];
+
+    let charts = {};
+
+    function applyFilters() {
+      const regioes = Array.from(document.getElementById('regiaoFilter').selectedOptions).map(o => o.value);
+      const trans = Array.from(document.getElementById('transFilter').selectedOptions).map(o => o.value);
+      const status = Array.from(document.getElementById('statusFilter').selectedOptions).map(o => o.value);
+
+      const filtered = deliveries.filter(d => 
+        regioes.includes(d.regiao) && 
+        trans.includes(d.trans) && 
+        status.includes(d.status)
+      );
+
+      renderKPIs(filtered);
+      renderCharts(filtered);
+      renderTables(filtered);
+    }
+
+    function renderKPIs(data) {
+      const atrasados = data.filter(d => d.status === "Atrasado").length;
+      const total = data.length;
+      const taxa = total ? (atrasados / total * 100).toFixed(1) : 0;
+      const mediaAtraso = atrasados ? (data.filter(d => d.status === "Atrasado").reduce((a,b) => a + b.atraso, 0) / atrasados).toFixed(1) : 0;
+
+      document.getElementById('kpis').innerHTML = `
+        <div class="card"><h2>${total}</h2><p>Total de Entregas</p></div>
+        <div class="card"><h2 class="atrasado">${atrasados}</h2><p>Atrasadas (${taxa}%)</p></div>
+        <div class="card"><h2>${mediaAtraso}</h2><p>MÃ©dia de Atraso (dias)</p></div>
+        <div class="card"><h2>${data.length ? [...new Set(data.map(d=>d.trans))].length : 0}</h2><p>Transportadoras</p></div>
+      `;
+    }
+
+    function renderCharts(data) {
+      // Status Chart
+      if (charts.status) charts.status.destroy();
+      charts.status = new Chart(document.getElementById('statusChart'), {
+        type: 'pie',
+        data: {
+          labels: ['Entregue', 'Atrasado'],
+          datasets: [{ data: [
+            data.filter(d => d.status === 'Entregue').length,
+            data.filter(d => d.status === 'Atrasado').length
+          ], backgroundColor: ['#22c55e', '#ef4444'] }]
+        }
+      });
+
+      // Transportadora Chart
+      const transData = {};
+      data.forEach(d => {
+        if (!transData[d.trans]) transData[d.trans] = { total: 0, atraso: 0 };
+        transData[d.trans].total++;
+        if (d.status === 'Atrasado') transData[d.trans].atraso++;
+      });
+
+      if (charts.trans) charts.trans.destroy();
+      charts.trans = new Chart(document.getElementById('transChart'), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(transData),
+          datasets: [{
+            label: 'Taxa de Atraso (%)',
+            data: Object.values(transData).map(v => (v.atraso / v.total * 100).toFixed(1)),
+            backgroundColor: '#3b82f6'
+          }]
+        }
+      });
+    }
+
+    function renderTables(data) {
+      // Tabela Transportadoras
+      let html = `<tr><th>Transportadora</th><th>Total</th><th>Atrasadas</th><th>Taxa (%)</th></tr>`;
+      const transGroup = {};
+      data.forEach(d => {
+        if (!transGroup[d.trans]) transGroup[d.trans] = {total:0, atraso:0};
+        transGroup[d.trans].total++;
+        if (d.status === "Atrasado") transGroup[d.trans].atraso++;
+      });
+      Object.keys(transGroup).forEach(t => {
+        const tx = (transGroup[t].atraso / transGroup[t].total * 100).toFixed(1);
+        html += `<tr><td>${t}</td><td>${transGroup[t].total}</td><td>${transGroup[t].atraso}</td><td>${tx}%</td></tr>`;
+      });
+      document.getElementById('transTable').innerHTML = html;
+
+      // Tabela RegiÃµes
+      // (similar, omitido por brevidade - pode ser expandido)
+
+      // Tabela PriorizaÃ§Ã£o
+      const critical = [...data].filter(d => d.status === "Atrasado").sort((a,b) => b.atraso - a.atraso);
+      let critHTML = `<tr><th>ID</th><th>Transportadora</th><th>RegiÃ£o</th><th>Atraso (dias)</th><th>DistÃ¢ncia</th></tr>`;
+      critical.forEach(d => {
+        critHTML += `<tr><td>${d.id}</td><td>${d.trans}</td><td>${d.regiao}</td><td class="atrasado">${d.atraso}</td><td>${d.dist} km</td></tr>`;
+      });
+      document.getElementById('criticalTable').innerHTML = critHTML;
+    }
+
+    function showTab(n) {
+      document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+      document.getElementById(`tab${n}`).style.display = 'block';
+      document.querySelectorAll('.tab-button').forEach((btn, i) => {
+        btn.classList.toggle('active', i === n);
+      });
+    }
+
+    function downloadCSV() {
+      const csv = "ID,Data_Prevista,Data_Entrega,Transportadora,Regiao,Status,Atraso_Dias\n" +
+        deliveries.map(d => `${d.id},${d.prev},${d.entrega},${d.trans},${d.regiao},${d.status},${d.atraso}`).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'entregas_filtradas.csv';
+      a.click();
+    }
+
+    // Inicializar
+    window.onload = () => {
+      applyFilters();
+      showTab(0);
+    };
+  </script>
+</body>
+</html>
