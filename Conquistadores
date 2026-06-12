@@ -3,61 +3,86 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ðŸšš Dashboard LogÃ­stico</title>
+  <title>🚚 Dashboard Logístico</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; color: #333; }
-    .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
-    header { background: #1e3a8a; color: white; padding: 20px; text-align: center; border-radius: 8px; margin-bottom: 20px; }
-    .filters { background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
-    .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; }
-    .tab-buttons { display: flex; gap: 10px; margin-bottom: 20px; }
-    .tab-button { padding: 10px 20px; border: none; background: #e2e8f0; border-radius: 6px; cursor: pointer; }
-    .tab-button.active { background: #1e3a8a; color: white; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
-    th { background: #f1f5f9; }
-    .atrasado { color: #ef4444; font-weight: bold; }
+    :root{
+      --bg:#071024; --card:#0b1220; --muted:#94a3b8; --primary:#6d28d9; --accent:#06b6d4; --danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;margin:0;background:radial-gradient(1200px 600px at 10% 10%, rgba(109,40,217,0.06), transparent),var(--bg);color:#e6eef8;min-height:100vh}
+    .container{max-width:1300px;margin:32px auto;padding:24px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(90deg,var(--primary),#4f46e5);color:white;padding:22px;border-radius:14px;box-shadow:0 10px 30px rgba(13,20,40,0.6)}
+    header h1{margin:0;font-weight:700;letter-spacing:-0.5px}
+    header p{margin:4px 0 0;color:rgba(255,255,255,0.9);font-size:13px}
+
+    .filters{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:16px;border-radius:12px;margin:18px 0;display:flex;gap:16px;flex-wrap:wrap;align-items:center;border:1px solid rgba(255,255,255,0.03)}
+    .filter-group{display:flex;flex-direction:column;gap:8px}
+    label{font-size:13px;color:var(--muted)}
+    select{background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit;padding:10px;border-radius:10px;min-width:180px}
+    .btn{padding:10px 16px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+    .btn-primary{background:linear-gradient(90deg,var(--primary),#4f46e5);color:white;box-shadow:0 8px 24px rgba(79,70,229,0.15)}
+    .btn.ghost{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03)}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;box-shadow:0 8px 28px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    .kpi h2{margin:0;font-size:28px}
+    .muted{color:var(--muted);font-size:13px}
+
+    .tab-buttons{display:flex;gap:10px;margin:14px 0}
+    .tab-button{padding:10px 14px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
+    .tab-button.active{background:linear-gradient(90deg,var(--primary),#4f46e5);color:white;box-shadow:0 8px 20px rgba(79,70,229,0.18)}
+
+    table{width:100%;border-collapse:collapse;margin-top:12px;color:inherit}
+    th,td{padding:12px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.03)}
+    th{color:var(--muted);font-size:13px}
+    .atrasado{color:var(--danger);font-weight:700}
+
+    @media(max-width:700px){header{flex-direction:column;align-items:flex-start}.filters{padding:12px}}
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>ðŸšš Dashboard de Monitoramento LogÃ­stico</h1>
+      <div class="title">
+        <h1>🚚 Dashboard Logístico — Monitoramento</h1>
+        <p class="sub">Visão operacional em tempo real — priorize entregas atrasadas</p>
+      </div>
+      <div style="text-align:right">
+        <div class="muted">Usuário: Operações</div>
+      </div>
     </header>
 
     <!-- Filtros -->
     <div class="filters">
-      <h3>Filtros</h3>
-      <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-        <div>
-          <label>RegiÃ£o:</label><br>
-          <select id="regiaoFilter" multiple style="width: 200px; height: 100px;">
-            <option value="Norte" selected>Norte</option>
-            <option value="Sul" selected>Sul</option>
-            <option value="Leste" selected>Leste</option>
-            <option value="Oeste" selected>Oeste</option>
-          </select>
-        </div>
-        <div>
-          <label>Transportadora:</label><br>
-          <select id="transFilter" multiple style="width: 200px; height: 100px;">
-            <option value="TransA" selected>TransA</option>
-            <option value="TransB" selected>TransB</option>
-            <option value="TransC" selected>TransC</option>
-          </select>
-        </div>
-        <div>
-          <label>Status:</label><br>
-          <select id="statusFilter" multiple style="width: 200px; height: 100px;">
-            <option value="Entregue" selected>Entregue</option>
-            <option value="Atrasado" selected>Atrasado</option>
-          </select>
-        </div>
-        <button onclick="applyFilters()" style="padding: 10px 20px; background:#1e3a8a; color:white; border:none; border-radius:6px; cursor:pointer;">
-          Aplicar Filtros
-        </button>
+      <div class="filter-group filter-item">
+        <label>Região</label>
+        <select id="regiaoFilter" class="multiselect" multiple>
+          <option value="Norte" selected>Norte</option>
+          <option value="Sul" selected>Sul</option>
+          <option value="Leste" selected>Leste</option>
+          <option value="Oeste" selected>Oeste</option>
+        </select>
+      </div>
+      <div class="filter-group filter-item">
+        <label>Transportadora</label>
+        <select id="transFilter" class="multiselect" multiple>
+          <option value="TransA" selected>TransA</option>
+          <option value="TransB" selected>TransB</option>
+          <option value="TransC" selected>TransC</option>
+        </select>
+      </div>
+      <div class="filter-group filter-item">
+        <label>Status</label>
+        <select id="statusFilter" class="multiselect" multiple>
+          <option value="Entregue" selected>Entregue</option>
+          <option value="Atrasado" selected>Atrasado</option>
+        </select>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:12px;align-items:center">
+        <button class="btn ghost" onclick="resetFilters()">Limpar</button>
+        <button class="btn btn-primary" onclick="applyFilters()">Aplicar filtros</button>
       </div>
     </div>
 
@@ -66,13 +91,13 @@
 
     <!-- Tabs -->
     <div class="tab-buttons">
-      <button class="tab-button active" onclick="showTab(0)">VisÃ£o Geral</button>
+      <button class="tab-button active" onclick="showTab(0)">Visão Geral</button>
       <button class="tab-button" onclick="showTab(1)">Transportadoras</button>
-      <button class="tab-button" onclick="showTab(2)">RegiÃµes</button>
-      <button class="tab-button" onclick="showTab(3)">PriorizaÃ§Ã£o</button>
+      <button class="tab-button" onclick="showTab(2)">Regiões</button>
+      <button class="tab-button" onclick="showTab(3)">Priorização</button>
     </div>
 
-    <!-- ConteÃºdo das Tabs -->
+    <!-- Conteúdo das Tabs -->
     <div id="tab0" class="tab-content">
       <div class="grid">
         <div class="card"><canvas id="statusChart" height="150"></canvas></div>
@@ -91,12 +116,15 @@
     </div>
 
     <div id="tab3" class="tab-content" style="display:none;">
-      <h3>Entregas CrÃ­ticas (Mais Atrasadas)</h3>
+      <h3>Entregas Críticas (Mais Atrasadas)</h3>
       <table id="criticalTable"></table>
     </div>
 
-    <br>
-    <button onclick="downloadCSV()" style="padding:10px 20px;">ðŸ“¥ Baixar Dados Filtrados (CSV)</button>
+    <div style="display:flex;justify-content:flex-end">
+      <div class="download">
+        <button class="btn" onclick="downloadCSV()">📥 Baixar CSV</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -141,7 +169,7 @@
       document.getElementById('kpis').innerHTML = `
         <div class="card"><h2>${total}</h2><p>Total de Entregas</p></div>
         <div class="card"><h2 class="atrasado">${atrasados}</h2><p>Atrasadas (${taxa}%)</p></div>
-        <div class="card"><h2>${mediaAtraso}</h2><p>MÃ©dia de Atraso (dias)</p></div>
+        <div class="card"><h2>${mediaAtraso}</h2><p>Média de Atraso (dias)</p></div>
         <div class="card"><h2>${data.length ? [...new Set(data.map(d=>d.trans))].length : 0}</h2><p>Transportadoras</p></div>
       `;
     }
@@ -197,12 +225,12 @@
       });
       document.getElementById('transTable').innerHTML = html;
 
-      // Tabela RegiÃµes
+      // Tabela Regiões
       // (similar, omitido por brevidade - pode ser expandido)
 
-      // Tabela PriorizaÃ§Ã£o
+      // Tabela Priorização
       const critical = [...data].filter(d => d.status === "Atrasado").sort((a,b) => b.atraso - a.atraso);
-      let critHTML = `<tr><th>ID</th><th>Transportadora</th><th>RegiÃ£o</th><th>Atraso (dias)</th><th>DistÃ¢ncia</th></tr>`;
+      let critHTML = `<tr><th>ID</th><th>Transportadora</th><th>Região</th><th>Atraso (dias)</th><th>Distância</th></tr>`;
       critical.forEach(d => {
         critHTML += `<tr><td>${d.id}</td><td>${d.trans}</td><td>${d.regiao}</td><td class="atrasado">${d.atraso}</td><td>${d.dist} km</td></tr>`;
       });
@@ -226,6 +254,16 @@
       a.href = url;
       a.download = 'entregas_filtradas.csv';
       a.click();
+    }
+
+    function resetFilters(){
+      // seleciona todas as opções em cada filtro
+      ['regiaoFilter','transFilter','statusFilter'].forEach(id => {
+        const sel = document.getElementById(id);
+        if(!sel) return;
+        for(let i=0;i<sel.options.length;i++) sel.options[i].selected = true;
+      });
+      applyFilters();
     }
 
     // Inicializar
